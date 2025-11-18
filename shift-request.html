@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8" />
+    <title>Pedido de Shift</title>
+    <script src="https://unpkg.com/adaptivecards/dist/adaptivecards.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f5f5f7;
+        }
+        #container {
+            max-width: 600px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        #msg {
+            margin-top: 20px;
+            font-size: 16px;
+            color: green;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div id="container">
+        <div id="cardContainer"></div>
+        <div id="msg"></div>
+    </div>
+
+    <script>
+        // ADAPTIVE CARD JSON
+        var cardJson = {
+            "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+            "type": "AdaptiveCard",
+            "version": "1.4",
+            "body": [
+                {
+                    "type": "TextBlock",
+                    "text": "Pedido de Shift",
+                    "size": "Large",
+                    "weight": "Bolder"
+                },
+                {
+                    "type": "Input.Text",
+                    "id": "nome",
+                    "placeholder": "O teu nome"
+                },
+                {
+                    "type": "Input.Text",
+                    "id": "email",
+                    "placeholder": "O teu email"
+                },
+                {
+                    "type": "Input.ChoiceSet",
+                    "id": "tipoShift",
+                    "choices": [
+                        { "title": "Manhã", "value": "manha" },
+                        { "title": "Tarde", "value": "tarde" },
+                        { "title": "Noite", "value": "noite" }
+                    ]
+                },
+                {
+                    "type": "Input.Date",
+                    "id": "dataShift"
+                },
+                {
+                    "type": "Input.Text",
+                    "id": "motivo",
+                    "placeholder": "Motivo",
+                    "isMultiline": true
+                }
+            ],
+            "actions": [
+                {
+                    "type": "Action.Submit",
+                    "title": "Submeter Pedido"
+                }
+            ]
+        };
+
+        // RENDER CARD
+        var adaptiveCard = new AdaptiveCards.AdaptiveCard();
+        adaptiveCard.parse(cardJson);
+
+        adaptiveCard.onExecuteAction = function (action) {
+
+            var dados = action.data;
+
+            // ⚠️ ALTERAR ESTE URL PARA O DO TEU FLOW (HTTP Trigger)
+            var flowUrl = "https://default4075cd999abe4ba6b490d67ac91a26.24.environment.api.powerplatform.com:443/powerautomate/automations/direct/workflows/d3e40f348d6a4efdb6e092b8c1c123de/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=sIrwa8SuXjCuOPofdRSsbc5WCPbjhPFOKXSZy7Vwz7U"; 
+
+            fetch(flowUrl, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(dados)
+            })
+            .then(response => {
+                document.getElementById("msg").innerText = "Pedido submetido com sucesso!";
+            })
+            .catch(error => {
+                document.getElementById("msg").innerText = "Erro ao submeter o pedido.";
+            });
+        };
+
+        document.getElementById("cardContainer").appendChild(adaptiveCard.render());
+    </script>
+</body>
+</html>
